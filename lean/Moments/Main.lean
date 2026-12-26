@@ -1,3 +1,4 @@
+import Moments.RealAlphabet
 import Moments.Checks
 import Moments.Explicit
 import Moments.Alphabet
@@ -5,7 +6,8 @@ import Moments.Square
 /-!
 # Main statements and their axioms
 
-The final result is `main_theorem1`, with its alphabet version `main_alphabet_theorem1`.
+The real-bias results are `real_theorem1` and `real_alphabet_theorem1`.
+Their integer-weight counterparts follow below.
 Definitions needed to read `main_theorem1`:
 
 * `Defs.lean`: `Word`, `rev`, `win`, `momA`, `momB`, `SameMoments`, `AmbiguousMoments`;
@@ -125,3 +127,11 @@ end Moments
 #print axioms Moments.main_alphabet
 #print axioms Moments.example11_moments
 #print axioms Moments.example8
+#print axioms RelRoots.Real.complete
+#print axioms Moments.Approx.transfer
+#print axioms Moments.event_list
+#print axioms Moments.real_uniform
+#print axioms Moments.real_theorem1
+#print axioms Moments.alphabet_uniform
+#print axioms Moments.real_alphabet_uniform
+#print axioms Moments.real_alphabet_theorem1

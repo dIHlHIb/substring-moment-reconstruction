@@ -222,7 +222,7 @@ theorem QQ_eq (a c : Nat) : ((a + c) * (a + c)) * ((a + c) * (a + c))
   omega
 
 /-- The integer `J = 17 x` with `x + 1 = (K₀+1)^4` satisfies the condition of `assignment_bound`. -/
-theorem choice_J (K₀ a c : Nat) (hK₀ : 1 ≤ K₀) (ha : 1 ≤ a) (hc : 1 ≤ c) (h1 : a ≤ K₀ * c) (h2 : c ≤ K₀ * a) :
+theorem choice_J (K₀ a c : Nat) (hK₀ : 1 ≤ K₀) (_ha : 1 ≤ a) (_hc : 1 ≤ c) (h1 : a ≤ K₀ * c) (h2 : c ≤ K₀ * a) :
     9 * ((a * a + c * c + 4 * (a * c)) * (a * a + c * c)) ^ (17 * ((K₀ + 1) * (K₀ + 1) * ((K₀ + 1) * (K₀ + 1)) - 1))
         * ((a + c) * (a + c))
       ≤ (a * a + c * c) * ((a + c) * (a + c)) ^ (2 * (17 * ((K₀ + 1) * (K₀ + 1) * ((K₀ + 1) * (K₀ + 1)) - 1))) := by

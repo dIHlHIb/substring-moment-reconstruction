@@ -12,11 +12,13 @@ Two independent AI readings rederived the proofs of Sections 1–7. The first re
 
 ## Lean
 
-The folder [lean](lean/README.md) contains a Lean 4.19.0 development using the core library only. It has no `sorry`, no `native_decide`, no added axioms and no unproved hypothesis. `sh lean/build.sh` checks it (one to four minutes, depending on load).
+The folder [lean](lean/README.md) contains a Lean 4.19.0 development using the core library only. It has no `sorry`, no `native_decide`, no added axioms and no unproved hypothesis. `sh lean/build.sh` checks it.
+
+The paper's abstract and formal-check section describe the earlier version, which covered rational probabilities only. The extension to real probabilities was added later and is in Lean.
 
 **Proved in Lean:**
-* **Theorem 1 for rational p**, with constants uniform over p in [1/(K+1), K/(K+1)] for each integer K ≥ 1. The same bound holds for ambiguity with full data.
-* The fixed-alphabet version, for rational letter probabilities.
+* **Theorem 1 for real 0 < p < 1**, with constants uniform over p in [1/(K+1), K/(K+1)] for each integer K ≥ 1. The same bound holds for ambiguity with full data.
+* The fixed-alphabet version, for all positive real letter probabilities summing to one. The probability bound carries the alphabet-size-squared factor.
 * The definitions, and the fact that full data determine both moments.
 * The mirror sums, the antisymmetric ternary split, and the exact reformulation of equal moments.
 * Identity (1), the rows of Section 3, and the cyclic product hg ≡ 0 mod z^(n+1) − 1.
@@ -27,10 +29,10 @@ The folder [lean](lean/README.md) contains a Lean 4.19.0 development using the c
 * The length-8 and length-11 examples.
 
 **On paper only:**
-* The passage from rational to real probabilities, by continuity.
+* Writing the geometric bound with natural logarithms and exponentials.
 * The first proof of Theorem 1: the cyclotomic split of Section 2 and the estimates of Sections 3–4. The formal proof does not use them.
 * All of Theorem 2 (Sections 5–6: algorithm, bit cost, failure probability).
 * The counts of readouts, and the lower bound on the number of ambiguous words in Section 7.
 * The full-data remarks of Section 1.
 
-The proofs, programs and text were produced with heavy use of AI systems. No human expert or journal has reviewed this work.
+The new modules RealMass, RealBinary and RealAlphabet prove a transfer inequality, a uniform bound on lists of ambiguous words and the bound on the full event over Cauchy reals. The strengthened alphabet_uniform lemma keeps the constants independent of the rounding denominator. The new proofs are by dIHlHIb, AI-assisted. An independent AI reader compared the added Lean statements with the text. They reuse the same author's MIT-licensed core arithmetic. The proofs, programs and text were produced with heavy use of AI systems. No human expert or journal has reviewed this work.

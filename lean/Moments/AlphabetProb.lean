@@ -241,16 +241,30 @@ theorem allPairs_length (a : Nat) : (allPairs a).length = a * a := by
 theorem mem_allPairs {a : Nat} (c d : Fin a) : (c, d) ∈ allPairs a :=
   List.mem_flatMap.2 ⟨c, mem_finRange' c, List.mem_map.2 ⟨d, mem_finRange' d, rfl⟩⟩
 
-/-- **Alphabet version of Theorem 1.** Letters are independent, letter
-`e` having probability `w e / W` with `W = Σ_e w e` and all `w e ≥ 1`. The probability that some
-word outside `{x, x^R}` has the same joint record is at most `a² (b₁/b₂)^⌊n/2⌋` for large `n`. -/
-theorem alphabet_theorem1 (a : Nat) (w : Fin a → Nat) (hw : ∀ e, 1 ≤ w e) :
-    ∃ b1 b2 : Nat, b1 < b2 ∧ ∃ n0, ∀ n, n0 ≤ n →
+/-- A positive partial sum contains the full weight of some letter. -/
+private theorem partial_sum_ratio {a K : Nat} {w f : Fin a → Nat}
+    (h : ∀ i, ((List.finRange a).map w).sum ≤ K * w i)
+    (pick : ∀ i, f i = 0 ∨ f i = w i) (pos : 0 < ((List.finRange a).map f).sum) :
+    ((List.finRange a).map w).sum ≤ K * ((List.finRange a).map f).sum := by
+  by_cases ex : ∃ i, f i ≠ 0
+  · obtain ⟨i,hi⟩ := ex
+    have g := le_lsum f (List.finRange a) i (mem_finRange' _)
+    rw [(pick i).resolve_left hi] at g
+    exact Nat.le_trans (h i) (Nat.mul_le_mul_left _ g)
+  · have z : f = fun _ => 0 := funext fun i =>
+      Classical.byContradiction fun ne => ex ⟨i,ne⟩
+    rw [z,sum_map_const,Nat.mul_zero] at pos
+    omega
+
+/-- Uniformly in all weights with total at most K times each letter weight. -/
+theorem alphabet_uniform (a K : Nat) (hK : 1 ≤ K) :
+    ∃ b1 b2 : Nat, b1 < b2 ∧ ∃ n0, ∀ n, n0 ≤ n → ∀ w : Fin a → Nat,
+      (∀ i, 1 ≤ w i) → (∀ i, ((List.finRange a).map w).sum ≤ K * w i) →
       b2 ^ (n / 2) * amass w n (fun x => ind (AmbiguousJoint x))
         ≤ a * a * (b1 ^ (n / 2) * ((List.finRange a).map w).sum ^ n) := by
+  obtain ⟨b1, b2, hb, n0, h⟩ := theorem1 K hK
+  refine ⟨b1, b2, hb, n0, fun n hn w hw ratio => ?_⟩
   generalize hW : ((List.finRange a).map w).sum = W
-  obtain ⟨b1, b2, hb, n0, h⟩ := theorem1 (W + 1) (by omega)
-  refine ⟨b1, b2, hb, n0, fun n hn => ?_⟩
   have hu : ∀ x : AWord a n, ind (AmbiguousJoint x)
       ≤ ((allPairs a).map (fun P => ind (AmbiguousMoments (pairInd P.1 P.2 x)))).sum := by
     intro x
@@ -281,17 +295,36 @@ theorem alphabet_theorem1 (a : Nat) (w : Fin a → Nat) (hw : ∀ e, 1 ≤ w e) 
       have := le_lsum (fun e => if memb P.1 P.2 e then w e else 0) (List.finRange a) P.1 (mem_finRange' _)
       have hm : memb P.1 P.2 P.1 = true := by simp [memb]
       simp only [hm, if_true] at this; have := hw P.1; omega
-    generalize ((List.finRange a).map (fun e => if memb P.1 P.2 e then w e else 0)).sum = S at hST hS1
-    generalize ((List.finRange a).map (fun e => if memb P.1 P.2 e then 0 else w e)).sum = T at hST
+    have rs := partial_sum_ratio ratio
+      (f:= fun e => if memb P.1 P.2 e then w e else 0)
+      (by intro i; dsimp only; split <;> simp) hS1
+    have rt := partial_sum_ratio ratio
+      (f:= fun e => if memb P.1 P.2 e then 0 else w e)
+      (by intro i; dsimp only; split <;> simp)
+    rw [hW] at rs rt
+    generalize ((List.finRange a).map (fun e => if memb P.1 P.2 e then w e else 0)).sum = S at hST hS1 rs
+    generalize ((List.finRange a).map (fun e => if memb P.1 P.2 e then 0 else w e)).sum = T at hST rt
     by_cases hT0 : T = 0
     · rw [hT0, wmass_c_zero]
       simp only [ind, if_neg (allTrue_unambiguous n), Nat.mul_zero]; exact Nat.zero_le _
-    · have hS : S ≤ (W + 1) * T := Nat.le_trans (show S ≤ W + 1 by omega) (Nat.le_mul_of_pos_right _ (by omega))
-      have hT : T ≤ (W + 1) * S := Nat.le_trans (show T ≤ W + 1 by omega) (Nat.le_mul_of_pos_right _ (by omega))
+    · have hS : S ≤ K*T := Nat.le_trans (by omega : S ≤ W) (rt (by omega))
+      have hT : T ≤ K*S := Nat.le_trans (by omega : T ≤ W) rs
       have := h n hn S T hS1 (by omega) hS hT
       rw [hST] at this; exact this
   have := lsum_le _ (b2 ^ (n / 2)) (b1 ^ (n / 2) * W ^ n) (allPairs a) each
   rw [allPairs_length] at this
   exact Nat.le_trans (Nat.mul_le_mul_left _ s1) this
+
+/-- **Alphabet version of Theorem 1.** Letters are independent, letter
+`e` having probability `w e / W` with `W = Σ_e w e` and all `w e ≥ 1`. The probability that some
+word outside `{x, x^R}` has the same joint record is at most `a² (b₁/b₂)^⌊n/2⌋` for large `n`. -/
+theorem alphabet_theorem1 (a : Nat) (w : Fin a → Nat) (hw : ∀ e, 1 ≤ w e) :
+    ∃ b1 b2 : Nat, b1 < b2 ∧ ∃ n0, ∀ n, n0 ≤ n →
+      b2 ^ (n / 2) * amass w n (fun x => ind (AmbiguousJoint x))
+        ≤ a * a * (b1 ^ (n / 2) * ((List.finRange a).map w).sum ^ n) := by
+  let W := ((List.finRange a).map w).sum
+  obtain ⟨b1,b2,hb,n0,h⟩ := alphabet_uniform a (W+1) (by omega)
+  refine ⟨b1,b2,hb,n0,fun n hn => h n hn w hw (fun i => ?_)⟩
+  exact Nat.le_trans (Nat.le_succ W) (Nat.le_mul_of_pos_right _ (hw i))
 
 end Moments

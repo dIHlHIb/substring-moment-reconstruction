@@ -1,14 +1,16 @@
 # Lean check
 
-Lean 4.19.0, core library only (no Mathlib, no Std imports). Run `sh build.sh` (or
-`LEAN=/path/to/lean sh build.sh`). The whole build took 3.6 minutes on a
-heavily loaded laptop and is faster on an idle one. In a timed run each file took at most about
-11 seconds and 350 MB. The script stops if a file contains `sorry`, `admit`,
-`axiom`, `unsafe`, `native_decide` or `implemented_by`. The last file, `Moments/Main.lean`,
-restates the main results with their full types and prints their axioms. Every result depends
-only on `propext`, `Quot.sound` and `Classical.choice`.
+Lean 4.19.0 and its bundled core library suffice. Run `sh build.sh` in this directory.
+The build checks one source at a time. The final module Main.lean prints the dependencies.
+No theorem uses more than propext, Classical.choice and Quot.sound.
 
-**Theorem 1 is proved for every rational bias, with no unproved hypothesis.**
+**Theorem 1 holds for every real bias strictly between zero and one.**
+
+By dIHlHIb. The extension used AI assistance. An independent AI reader compared the added Lean statements with the text.
+The RelRoots directory contains MIT-licensed arithmetic by the same author from
+reliability-roots-high-connectivity. Powers.lean extracts the list and power definitions
+and lemmas needed from Graph.lean. Ring, Field, Order, Rationals, Sequences and Reals
+supply the checked algebra and Cauchy construction without a separate dependency.
 
 ## What is proved and what is not
 
@@ -17,7 +19,8 @@ only on `propext`, `Quot.sound` and `Classical.choice`.
 | Theorem 1, rational p | `main_theorem1` | proved |
 | The same bound for ambiguity with full data | `main_theorem1_full` | proved |
 | Fixed alphabets, rational letter probabilities | `main_alphabet_theorem1` | proved |
-| Theorem 1, real p | none | on paper (continuity, see below) |
+| Fixed alphabets, positive real probabilities | `real_alphabet_theorem1` | proved |
+| Theorem 1, real p, moments and full data | `real_uniform`, `real_theorem1` | proved |
 | Theorem 2 (algorithm, bit cost, failure probability) | none | **not formalized** |
 | §1 full data determine both moments | `main_full_to_moments` | proved |
 | §1 counts of readouts, remarks on full data | none | not formalized |
@@ -57,9 +60,20 @@ Line by line:
 * *at most exp(−c(p) n) for all large n*: the bound is `(b1/b2)^⌊n/2⌋` for `n ≥ n0`. Since `⌊n/2⌋ ≥ n/3` for `n ≥ 2`, this is at most `exp(−c n)` with `c = log(b2/b1)/3`. (If `b1 = 0` the bound is 0.)
 * *fixed p*: the constants depend only on `K₀`. They are uniform over all rational `p` with `1/(K₀+1) ≤ p ≤ K₀/(K₀+1)`, and every rational `p` strictly between 0 and 1 is of this kind for some `K₀`.
 
-**The one difference from the paper's statement:** in Lean `p` is rational. For fixed `n` the
-probability is a polynomial in `p` and the constants are uniform on the interval, so the bound
-extends to real `p` by continuity. This last step is on paper only.
+## Real probabilities
+
+`RealMass.lean` defines iidMass by summing the products of the letter probabilities of the
+listed words. `event_list` proves that the entire event has a duplicate-free enumeration.
+`real_theorem1` uses that enumeration and the probabilities p and 1−p. For all sufficiently
+large n the probability P of ambiguity satisfies b₂^⌊n/2⌋ P ≤ b₁^⌊n/2⌋ with b₁ < b₂.
+The bound holds for both types of records. Only its rewriting using exp and log is external.
+
+`Approx.transfer` rounds D times each letter probability upward. For an alphabet of size k
+and D ≥ k, the weights sum to at most D+k. If every probability is at least 1/K, the
+sum is at most 2K times each weight. The proof uses the integer inequality
+D(D+k)^n ≤ D^n(D+(k+2)^n). For each fixed n a positive violation of the real bound
+would therefore contradict the integer bound at a sufficiently large D.
+`real_uniform` works whenever p and 1−p are at least 1/K. Use K+1 for the interval above.
 
 ## The alphabet statement
 
@@ -75,7 +89,8 @@ theorem main_alphabet_theorem1 (k : Nat) (w : Fin k → Nat) (hw : ∀ e, 1 ≤ 
 
 * Letter `e` of `Fin k` has probability `w e / Σ w`, and `aweight w x` is the product of the weights of the letters of `x`.
 * `AmbiguousJoint x` says that some `y ∉ {x, x^R}` has `JointSame x y`. `JointSame` means equal moments for the indicator word `pairInd c d` of every `{c, d}`; the case `c = d` gives the singletons.
-* The probabilities are rational. Here the constants depend on `w`, and real probabilities are on paper only.
+* The original integer statement above allows dependence on w. The strengthened `alphabet_uniform` uses a bound on total weight divided by each letter weight. Every positive indicator mass contains the weight of at least one letter, which gives the needed uniform binary bound.
+* `real_alphabet_uniform` and `real_alphabet_theorem1` in RealAlphabet.lean give the geometric bound with factor k² on the entire ambiguity event for arbitrary positive real letter probabilities summing to one. For fixed k the constants are uniform when the probabilities are bounded below by 1/K.
 
 ## How the proof goes
 
@@ -96,9 +111,9 @@ This is the second proof of Theorem 1 in the paper (Section 8). It does not use 
 `Sums`, `Defs`, `Mirror`, `Identity`, `Full`, `Interleave`, `Alphabet`, `Examples`, `Square`,
 `Pivot`, `Measure`, `Counting`, `Bridge`, `Assign`, `Bounds`, `Combine`, `Reduce`, `Asymp`,
 `Cyclic`, `Poly`, `Factor`, `Count`, `Theorem1`, `Family`, `AlphabetProb`, `Explicit`, `Checks`,
-`Main`, in build order.
+`RealMass`, `RealBinary`, `RealAlphabet` and `Main`, in build order after the RelRoots arithmetic.
 
-Mutation checks were run by hand. Each of the following changes made a proof fail:
+The original version reports that each of the following mutations made a proof fail. The new build checks the unmodified statements.
 
 * weakening the prefix-injection condition to `n ≤ d + 2r + 1`, or dropping `D 0 ≠ 0` there;
 * weakening the degree condition on a divisor pair to `n ≤ deg D₁ + deg D₂ + 1`, or strengthening the prefix condition to `r + s ≤ m`;
