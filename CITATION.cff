@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the research note and accompanying checks."
+title: "Two substring weight moments per length determine most binary words up to reversal"
+authors:
+  - name: "dIHlHIb"
+type: software
+version: "1.2.0"
+license:
+  - MIT
+  - CC-BY-4.0
+preferred-citation:
+  type: unpublished
+  title: "Two substring weight moments per length determine most binary words up to reversal"
+  authors:
+    - name: "dIHlHIb"
+  year: 2026

@@ -1,0 +1,200 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,lmodern,geometry,xcolor}
+\geometry{margin=1.02in}
+\definecolor{ocean}{rgb}{.04,.27,.35}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\pdfinfo{/Title (Two substring weight moments per length determine most binary words up to reversal) /Author (dIHlHIb)}
+\setlength{\emergencystretch}{1em}
+\pagestyle{plain}\begin{document}
+{\color{ocean}\LARGE\bfseries Two substring weight moments per length\\determine most binary words up to reversal\par}
+\medskip{\large dIHlHIb}\hfill December 2026\par
+\subsection*{\color{ocean}Abstract}
+Acharya et al.\ [1] asked whether the multiset of all substring compositions determines most binary words up to reversal. For fair bits the full-data answer, including an exponential error bound, is known. It follows from Blanchi's autocorrelation theorem [5]. We prove that just two integers per length suffice with exponentially small probability of ambiguity up to reversal for every fixed iid Bernoulli source with $0<p<1$. They are the sum and sum of squares of the numbers of ones in all contiguous windows of that length. On valid data a deterministic algorithm lists all solutions or declares failure in polynomial bit time. Its failure probability tends to zero for each such source. A Lean~4 development proves Theorem~1 for all rational $p$, with no unproved hypothesis, by the second proof given in Section~8. It also proves the version for fixed alphabets with rational letter probabilities. Real $p$ and Theorem~2 are proved on paper only.
+
+\subsection*{\color{ocean}Prior work and the distinction between measurements}
+For a fair word $x$, put $t_i=(-1)^{x_{i+1}+\cdots+x_n}$ for $0\le i\le n$. Then $t_n=1$ and the other signs are independent and uniform, since $t_{i-1}t_i=(-1)^{x_i}$. Full compositions give the lag-$k$ autocorrelation $\sum_i t_i t_{i+k}$ by summing $(-1)^w$ over the weights $w$ at length $k$. The lag-zero value is $n+1$. By [5, Theorem 1.3], outside an exponentially small exception these autocorrelations determine the signs up to global sign and reversal. Adjacent products give the word up to reversal.
+
+The two moments need not give these autocorrelations. For windows of length three, the words 00100111001 and 00110110001 have histograms $(0,6,2,1)$ and $(1,3,5,0)$ in increasing weight order. The signed sums are $-5$ and $3$. Yet both moments agree at every length, as checked by both programs and in Lean (see the checks after Section 8). For biased bits the signs above are also dependent.
+
+Acharya et al.\ [1] give full-data factorization and interleaving constructions. Pattabiraman, Gabrys and Milenkovic [6] already use cumulative weights by length and mirror sums. See Gupta and Mahdavifar [2] on full-data algorithms and codes and Ye and Elishco [3] on prefix and suffix data. Fathi's abstract [7] describes parity, mixed prefix identities and Fourier methods for maximum full-data multiplicity. Our comparison with [7] is limited to the abstract. A maximum does not give the fraction of words with another reading outside reversal.
+
+Here the ordinary coefficients of a polynomial identity control small frequency sets. For large sets we use a random submatrix of a Fourier projection.
+
+\newpage
+
+\subsection*{\color{ocean}1. Data and results}
+For a binary word $x$ of length $n\ge1$, let $w_{i,k}(x)$ be the number of ones in positions $i+1$ through $i+k$. Record, for each $1\le k\le n$,
+
+\[A_k=\sum_{i=0}^{n-k} w_{i,k}(x),\qquad B_k=\sum_{i=0}^{n-k} w_{i,k}(x)^2.\]
+All multiplicities are retained and the windows have no location labels in the data. A composition gives a length and a weight, so full data give both numbers. Write $x^R$ for reversal.
+
+\textbf{Theorem 1.} Let the bits of $x$ be independent, each one with fixed probability $p$ strictly between zero and one. For some $c(p)>0$ and all sufficiently large $n$, the probability that there exists a binary word $y$ of length $n$ outside $\{x,x^R\}$ with the same recorded numbers is at most $\exp(-c(p)n)$.
+
+For fair bits, taking one representative per unambiguous reversal orbit gives a code of size at least $2^{n-1}(1-\exp(-cn))$. Both the number of moment readouts and the number of full readouts lie between this bound and $(2^n+2^{\lceil n/2\rceil})/2$, the number of reversal orbits including palindromes. Both are asymptotic to $2^{n-1}$.
+
+\textbf{Theorem 2.} On valid binary moment data there is a deterministic algorithm that outputs the entire binary solution set or declares failure. Its worst-case bit cost is polynomial in $n$, with entries in ordinary binary notation. For each source of Theorem 1 the failure probability is at most $C(p)/\log n$ for all sufficiently large $n$. We make no exponential claim for this second probability.
+
+\subsection*{\color{ocean}Other full-data implications}
+
+Kogler [8, Theorem 1.3] and Blanchi [10] study autocorrelations of binary coefficients. Full compositions need not give these. The words 01001101 and 01101001 from Section 7 have respectively one and zero pairs of ones at distance four.
+
+There is also a short route to vanishing full-data ambiguity at any fixed bias via [9, Corollary 1.2]. Complement bits if necessary so $p\le1/2$. Starting at $t_n=1$, insert a sign midway between consecutive sites, and flip independently at each half step with probability $q$ satisfying $2q(1-q)=p$ and $0<q\le1/2$. This generates the required sign process since the flips on disjoint pairs of steps are independent. Given all midway signs and $t_0$, the interior signs are independent by factorization over the sites, with either sign having probability at least $q^2/(q^2+(1-q)^2)$. The corollary gives a polynomially small reducibility probability uniformly over these conditional laws for the monic sign polynomial $\sum_{i=0}^n t_i z^i$ with fixed constant term $t_0$. An irreducible sign polynomial is determined up to sign and reversal by its product with its reciprocal, by unique factorization. This implication uses exact sign autocorrelations and gives a weaker rate than Theorem 1.
+
+\newpage
+\subsection*{\color{ocean}2. Mirror pairs and an ordinary convolution identity}
+Put $N=n+1$, $m=\lfloor n/2\rfloor$. Set $A_0=A_{n+1}=0$. The first difference $A_k-A_{k-1}$ equals the total weight minus the weights in the first and last $k-1$ positions, counting overlap twice. This follows by extending each surviving window on the right and removing the last previous window. The formula also holds at $k=n+1$, with difference $-A_n$. Thus for $1\le i\le n$ we recover
+\[x_i+x_{N-i}=2A_i-A_{i-1}-A_{i+1}.\]
+Suppose $y$ matches both summaries. Define
+
+\[h=x-y,\qquad g=x-y^R,\qquad v=x-x^R=h+g.\]
+Both $h$ and $g$ are antisymmetric under reversal. At each mirror pair either the bits stay or they swap, so $h,g$ have disjoint supports and ternary entries. A genuine ambiguity requires both nonzero. For each length, subtract the second moments. The difference of weights is the weight of $h$, extending the notation linearly. The sum is the weight of $x+y=g+x+x^R$. The product involving $x+x^R$ sums to zero by reversal. Thus the sum of products of the window weights of $h$ and $g$ is zero.
+
+Use the same letter for a vector and its coefficient polynomial, with entries of a word starting at exponent 1. Put $H_i=\sum_{j=1}^i h_j$ for $0\le i<N$ and define $G$ similarly. Both prefix arrays are symmetric under $i\mapsto N-1-i$, with both ends zero. We have $h(z)=(1-z)H(z)$. Put $U=1+z+\cdots+z^{N-1}$ and let $H\circ G$ denote coefficientwise product. Then
+
+\[H(z)G(z)=U(z)(H\circ G)(z). \qquad (1)\]
+Indeed, for $j=N-1-k$ we have $H_{i+k}=H_{j-i}$ and likewise for $G$. Thus the zero sum of products of prefix differences is
+
+\[0=2\sum_{i=0}^j H_i G_i-2\sum_{i=0}^j H_i G_{j-i}.\]
+This includes the tautology for $k=0$. It proves coefficient equality through degree $N-1$, and symmetry gives all higher coefficients.
+
+\subsection*{\color{ocean}The possible frequency splits}
+At each nontrivial $N$th root of unity at least one of $h,g$ vanishes. Vanishing holds for all primitive roots of a given order by irreducibility of the cyclotomic polynomial over the rationals. At 1 and, when present, at $-1$, both vanish by antisymmetry. Assign each remaining order to the nonvanishing side if there is one, and to either side if both vanish. In the latter case $v$ also vanishes at that order. Fix the assignment before estimating probabilities. There are at most $2^{2\sqrt{N}}$ assignments since divisors occur in complementary pairs.
+
+\newpage
+\subsection*{\color{ocean}3. When few frequencies are assigned to one side}
+On the first $m$ coordinates use the orthonormal sine basis
+
+\[u_j(i)=(2/\sqrt{N})\sin(2\pi ji/N),\qquad 1\le i,j\le m.\]
+Orthogonality follows by summing exponentials on the full cycle and pairing opposite indices. The unscaled squared sine norm is $N/2$ on the cycle and $N/4$ on the half, with the omitted fixed points zero. This is the real Fourier decomposition of the antisymmetric vectors padded by zero at index zero. For a fixed assignment, projection $P$ onto the sine columns assigned to $h$ gives $h=Pv$ in these coordinates, since the other side has no coefficient there. We may interchange $h,g$ since (1) is symmetric. Use the side of smaller dimension $r\le m/2$. A genuine ambiguity requires $r\ge1$.
+
+Because mirror pairs are disjoint, entries of $v$ on the first half are independent, each nonzero with probability $\rho=2p(1-p)$, with fair signs conditional on support. Their largest atom is $\beta=1-\rho<1$. Fix a small constant $0<\alpha\le1/16$ with
+
+\[3^\alpha\beta^{(1-2\alpha)/2}<1.\]
+For instance $\alpha=1/16$ works for fair bits.
+
+Suppose $r\le\alpha m$. There are at most $3^r$ choices of $h$, since some $r$ coordinates determine any vector in the subspace. For each nonzero choice let $a$ be its first nonzero index. The full signal is a linear combination of at most $2r$ distinct exponentials. Its first $2r$ samples cannot all vanish by the Vandermonde determinant (starting at sample one just rescales the columns by nonzero numbers). Hence $a\le2r$.
+
+Equation (1) multiplied by $1-z$ gives a linear system for $G$. In rows $a<j\le m$ it reads
+
+\[\sum_{i=a}^{j-1} h_i G_{j-i} - H_j G_j =0.\]
+When $H_j$ is nonzero the last nonzero column is $j$. Otherwise it is $j-a$, with nonzero coefficient $h_a$. Any last column occurs at most twice. Choosing one row per last column proves rank at least $(m-a)/2$. Prefix summation is invertible on the first half and $g=v-h$, so the same rank holds for the resulting affine constraints on $v$.
+
+An affine system of rank $s$ has probability at most $\beta^s$, by conditioning on all but a set of pivot variables. Summing over the candidate vectors gives at most
+
+\[3^r\beta^{(m-2r)/2}\]
+for this assignment. This is exponentially small. Retaining the ordinary coefficients in (1) is important here. The mere existence of a low-dimensional spectral projection would give no comparable rank estimate.
+
+\newpage
+\subsection*{\color{ocean}4. When both sides have many frequencies}
+Now $\alpha m<r\le m/2$. Let $D$ be the selected column indices and set $b_i=(2/N)\sum_{j\in D}\cos(4\pi ji/N)$. The projection satisfies $P_{ii}=2r/N-b_i$. Write $c_t$ for the multiplicity of residue $t$ among $\pm2j$ for $j\in D$. The $2r$ signed indices are distinct before doubling, so $c_t\le2$ and $\sum_t c_t=2r$. Orthogonality gives
+
+\[\sum_{i=0}^{N-1} b_i^2=N^{-1}\sum_t c_t^2\le4r/N\le1.\]
+Restricting to the first $m$ coordinates gives
+
+\[\sum_{i=1}^m (P_{ii}-2r/N)^2\le1.\]
+Subtracting the mean $r/m$ only decreases the squared deviations. Since $P^2=P$ and $P$ is symmetric,
+
+\[\sum_{i\ne j} P_{ij}^2 = r-\sum_i P_{ii}^2 \ge r-r^2/m-1\ge r/2-1.\]
+Let $R$ be the random support of the half vector $v$. Define $Z=\sum_{i\notin R,j\in R}P_{ij}^2$. Independence gives mean at least $\rho(1-\rho)(r/2-1)$. Changing one membership changes $Z$ by at most 1, since the corresponding row and column each have squared norm $P_{ii}\le1$, and one loses terms on one side and gains them on the other.
+
+For $m\ge 4/\alpha$ the mean is at least $bm$ with $b=\rho(1-\rho)\alpha/4$. The bounded-differences inequality gives
+
+\[\Pr[Z<bm/2]\le\exp(-b^2 m/2).\]
+For completeness, reveal the memberships in order. Each conditional-mean increment is centered and lies in a conditional interval of length at most one by coupling the unrevealed bits. Its exponential moment at $s$ is at most $\exp(s^2/8)$ by Hoeffding's lemma. Iteration and Markov's inequality at $s=-2b$ give the display.
+
+The submatrix with rows outside $R$ and columns in $R$ has operator norm at most one. Its rank is at least its squared Frobenius norm $Z$ since every singular value is at most one. A collision requires $h$ to vanish outside $R$, so the submatrix must kill the vector of independent fair signs on $R$. Conditional on the support, this costs probability at most $2^{-Z}$ by the pivot argument. The resulting bound is $\exp(-b^2m/2)+2^{-bm/2}$ per assignment. Both regimes survive the factor $2^{2\sqrt N}$ because $m=\lfloor n/2\rfloor$, proving Theorem 1. Section~8 gives a second proof, which uses from Sections~3--4 only the rows displayed in Section~3 and their rank.
+
+\newpage
+\subsection*{\color{ocean}5. Recovering the signs from valid data}
+Let $s=(x+x^R)/2$ and $V$ be the prefix array of $v$. The symmetric and antisymmetric parts are orthogonal after window summation at each length. Form a polynomial $D$ of degree at most $2N-2$ symmetric about degree $N-1$ by setting, for $j=N-1-k$,
+
+\[D_j=2(B_k-\sum_{i=0}^{n-k} w_{i,k}(s)^2),\qquad 0\le k\le n,\quad B_0=0.\]
+Since $x=s+v/2$, the calculation for (1) gives $D=U(V\circ V)-V^2$. Consequently the data determine
+
+\[v(z)^2\equiv -(1-z)^2 D(z)\pmod{U(z)}.\]
+For every divisor $d>2$ of $N$, reduce this square modulo the cyclotomic polynomial $\Phi_d$. Extract either root in the field $\mathbb{Q}[z]/(\Phi_d)$. For valid input the choices are opposite integral coefficient remainders, or just zero. Indeed, the actual $v$ is integral, division by a monic integer polynomial preserves integrality, and a field has no other square roots. The components of orders 1 and 2, if present, are known zero.
+
+For a nonzero square $f$ in $K=\mathbb{Q}[z]/(\Phi_d)$ form $K[Y]/(Y^2-f)$. It is a product of two copies of $K$. Write $l=\deg\Phi_d$. Its $2l$ complex evaluations are distinct on the pair $(z,Y)$. Each pair rules out at most one integer $a$ by a coincidence of their values on $z+aY$. Try $1\le a\le 1+l(2l-1)$ and stop when the characteristic polynomial of multiplication by $z+aY$ is squarefree.
+
+The $l$ values on each branch are then distinct conjugates, disjoint from the other branch. Rational polynomial factorization [4] therefore gives two distinct irreducible factors. For either factor $F$ reduce $F(z+aY)$ to $u+wY$ over $K$. It vanishes on exactly one branch, so $w\ne0$ and $-u/w$ gives a root.
+
+All bit costs are polynomial in $n$. Input entries are at most $n^3$. Trial division finds the divisors of $N$. Compute cyclotomic polynomials by monic divisions of $z^d-1$. Coefficients of partial products of these factors for a given $d$ have $O(N)$ bits by the unit-root bound. Each reduction of degree $O(N)$ adds at most $O(N)$ bits per cancellation. Form the multiplication matrix in the power basis with and without $Y$. Determinants at small integer points and interpolation give the characteristic polynomial. Monic factors of the characteristic polynomial have polynomial bit length by the root bound and elementary symmetric functions. Use exact elimination with fractions reduced at each step. Ratios of minors bound intermediate bit lengths, also for field division and the linear systems in Section 6.
+
+\subsection*{\color{ocean}Joining sign choices}
+Make a forest on divisors $d>2$. Whenever $N/d$ has an odd prime factor take the least such $p'$ and draw an edge to $p'd$. This has no cycles, as a smallest vertex on a cycle would need two outgoing edges. There are at most $1+\log_2 N$ sinks since $N/d$ at a sink is a power of two.
+
+\newpage
+\subsection*{\color{ocean}6. Controlling the number of choices}
+Modulo $p'$, the polynomial $\Phi_d$ divides $\Phi_{p'd}$. This follows from $\Phi_{p'd}(z)=\Phi_d(z^{p'})$ when $p'$ divides $d$, and from the same formula divided by $\Phi_d(z)$ otherwise. In characteristic $p^\prime$ the two expressions become powers of $\Phi_d$ with exponents $p^\prime$ and $p^\prime-1$. Thus both true remainders agree on further reduction modulo $(p',\Phi_d)$. Whenever this common residue is nonzero it fixes the relative sign because the characteristic is odd. In fact 2 is invertible even if this quotient has zero divisors. With arbitrary initial roots, test equality up to sign. Delete edges with zero image, a test independent of the initial signs.
+
+For the true $v$, vanishing of this residue imposes at least $\phi(d)/2$ independent linear equations over the prime field, where $\phi$ is Euler's totient. Indeed $\phi(d)/2\le m$, and the first $\phi(d)/2$ mirror columns are $z^i-z^{-i}$ because $z^N=1$ in this quotient. Multiply a putative relation by $z^{\phi(d)/2}$. It has degree at most $\phi(d)$ and is antisymmetric under coefficient reversal in that degree. A multiple of the reciprocal $\Phi_d$ of this degree must therefore be zero, since 2 is invertible. Comparing coefficients proves independence.
+
+The probability of deleting this edge is at most $\beta^{\phi(d)/2}$, by conditioning on the remaining columns, since the three possible values remain distinct. The expected number of deletions is bounded independently of $N$. Indeed $\phi(d)\ge\sqrt{d/2}$ follows by multiplying the prime-power bounds, with the sole factor loss at 2. Grouping $d$ between consecutive squares shows that $\sum_{d\ge3}\beta^{\sqrt{d/2}/2}$ converges. By Markov's inequality more than $\log_2 N$ deletions occur with probability $O(1/\log N)$.
+
+Stop with failure above $\lfloor\log_2 N\rfloor$ deletions. Otherwise there are at most $1+2\lfloor\log_2 N\rfloor$ components. Propagate relative signs from one sign per component. This includes all true solutions among at most $2N^2$ trials. For each trial use polynomial Chinese remaindering modulo $z^N-1$, including the known zeros. Take the unique representative of degree below $N$. Require constant coefficient zero, check the bit constraint for $s+v/2$ and retest every input moment. Return the resulting set without duplicates. This proves Theorem 2.
+
+\subsection*{\color{ocean}Fixed larger alphabets}
+Apply Theorem 1 to each singleton and pair of symbols, recording the same two moments of their total counts. Constant indicators are fixed by their total. For iid letters with fixed positive probabilities the finite union still has exponentially small error. Two nonpalindromic singleton indicators cannot choose different orientations, since their sum would then match neither orientation of the pair indicator. Palindromic indicators allow either orientation. Thus the whole word is determined up to reversal outside this exceptional event.
+
+\newpage
+\subsection*{\color{ocean}7. Sharpness of the exponential scale}
+The exponential scale cannot be replaced by superexponential decay at all lengths. For an integer $t\ge3$ and $n=3t-1$ put a copy of 01 before, between and after the $t-1$ bits of any nonpalindromic separator word $s$. Reversing just $s$ gives a different, nonreversed word with identical full data. The separator is readable at multiples of three and reversal of the whole word would start with 10. This is the interleaving idea of [1].
+
+To check the example, use the generating polynomial of prefixes with the two exponents counting zeros and ones. Its product with its value at inverse variables records all prefix differences and hence, in positive total degree, the complete substring compositions. For the construction the prefix polynomial is $(1+X+XY)$ times the prefix polynomial of $s$ at $(X^2Y,XY^2)$. Reversing $s$ multiplies its inverted prefix polynomial by the monomial of its full composition. The product with the inverse-variable copy is unchanged. There are at least $2^{t-1}-2^{\lceil(t-1)/2\rceil}$ such ambiguous words.
+
+The $t$ fixed copies have joint probability $[p(1-p)]^t$. Each of the disjoint mirror pairs in the separator agrees with probability $\beta$. Thus at these lengths the ambiguity probability for either observation is at least
+\[[p(1-p)]^t(1-\beta^{\lfloor(t-1)/2\rfloor}).\]
+
+\newpage
+\subsection*{\color{ocean}8. A second proof of Theorem 1}
+This proof replaces the cyclotomic split of Section~2 by a factorization modulo~3 and the Fourier estimates of Section~4 by a count of prefixes. It is the proof checked in Lean. Keep $N=n+1$, $m=\lfloor n/2\rfloor$ and the vectors $h,g,v$ of an ambiguous pair.
+
+\textbf{Splitting modulo 3.} Multiplying (1) by $(1-z)^2$ gives $hg=(1-z)(1-z^N)(H\circ G)$, so $z^N-1$ divides $hg$ over the integers and hence modulo~3. Factor $z^N-1$ into irreducible polynomials over the field $\mathbb{F}_3$, with multiplicity. Each irreducible factor is prime, so we can take the factors one after another, divide each out of $h$ or of $g$, and cancel it. This gives products $D_1,D_2$ of the factors with
+\[D_1\mid h,\qquad D_2\mid g\quad\text{in }\mathbb{F}_3[z],\qquad \deg D_1+\deg D_2=N.\]
+
+\textbf{Number of pairs.} Fix an integer $T\ge1$. A product of some of the factors is determined by the multiplicity, between 0 and $N$, of each polynomial of degree below $T$, and by a subset of the factors of degree at least $T$. There are $3^T$ polynomials of the first kind and at most $N/T$ factors of the second kind. So there are at most $\left((N+1)^{3^T}2^{N/T}\right)^2$ pairs $(D_1,D_2)$. Since $T$ is arbitrary, this number is $2^{o(n)}$.
+
+\textbf{Prefixes determine the vectors.} Let $D$ be one of these products, of degree $d$. Then $D(0)\ne0$. Let $e$ be the difference of two antisymmetric ternary vectors divisible by $D$ modulo~3 that agree in their first $r$ entries, where $2r\ge n-d$. By antisymmetry $e$ also vanishes in its last $r$ entries. So $e=z^{r+1}e'$ with $\deg e'<n-2r\le d$. Since $D$ is prime to $z$, it divides $e'$ modulo~3, and $e'=0$ in $\mathbb{F}_3[z]$. The entries of $e$ lie between $-2$ and $2$, so $e=0$. An antisymmetric vector is also determined by its first $m$ entries. Thus $h$ is determined by its first $r=\min(\lceil(n-\deg D_1)/2\rceil,m)$ entries and $g$ by its first $s=\min(\lceil(n-\deg D_2)/2\rceil,m)$ entries, and $r+s\le m+1$.
+
+\textbf{Two bounds for one pair.} Fix $(D_1,D_2)$ and let $q$ be the probability that $v$ splits as $h+g$ with $h,g$ nonzero, of disjoint supports, divisible by $D_1$ and $D_2$, and satisfying the rows of Section~3. By symmetry let $r\le s$. The entries $v_1,\dots,v_m$ are independent, equal to 0 with probability $\beta=1-2p(1-p)\ge\frac12$ and to each of $\pm1$ with probability $(1-\beta)/2$.
+
+First, sum the probability of $v$ over all admissible triples $(v,h,g)$, one coordinate at a time. For $i\le r$ a zero entry has one split and an entry $\pm1$ has two, which gives a factor $\beta+2(1-\beta)=2-\beta$. For $r<i\le s$ the entry of $h$ is already determined, and the factor is at most 1. For $i>s$ both entries are determined, and the factor is at most $\beta$. Since $m-s\ge r-1$,
+\[q\le(2-\beta)^r\beta^{m-s}\le\beta^{-1}\lambda^r,\qquad \lambda=\beta(2-\beta)=1-(1-\beta)^2<1.\]
+
+Second, there are at most $3^r$ choices of $h$. A nonzero one has its first nonzero entry at some $a\le r$, since the zero vector is also divisible by $D_1$. The rows of Section~3 then give affine constraints on $v$ of rank at least $(m-a)/2$, so
+\[q\le3^r\beta^{(m-r)/2}.\]
+
+\textbf{Conclusion.} Choose an integer $J$ with $9\lambda^J\le\beta$. It depends only on $p$. The $J$th power of the first bound times the square of the second gives
+\[q^{J+2}\le\beta^{-J}\lambda^{rJ}\,9^r\beta^{m-r}=\beta^{m-J}\left(9\lambda^J/\beta\right)^r\le\beta^{m-J}.\]
+So $q\le\beta^{(m-J)/(J+2)}$ for every pair. This decays exponentially in $n$, and the sum over $2^{o(n)}$ pairs still does. This proves Theorem~1 again. For $p$ in a closed interval inside $(0,1)$ the constants can be chosen uniformly.
+
+\subsection*{\color{ocean}Limits}
+The proof gives no optimal exponent or guarantee at an individual length. The code size is an existence bound and supplies no efficient encoder. Neither theorem covers noisy or missing measurements. The decoder uses exact arithmetic and may decline even a uniquely determined input. At $N=60$ the zero word has total weight zero. The forest has ten vertices and three sinks (15, 30 and 60). All seven edges are deleted, exceeding the cutoff of five.
+
+\subsection*{\color{ocean}Finite checks}
+Moment uniqueness is genuinely more restrictive than full-data uniqueness at some lengths. The program check.py groups reversal representatives by directly slicing every substring. At length 11 the numbers of ambiguous words, counting both orientations, are 24 and 16 respectively. It checks (1) and the cyclic product on all pairs of distinct tied reversal representatives through length 12 and the interleaving example through $t=8$.
+
+The program also decodes every key through length 12 using finite tables of possible ternary remainders instead of number-field factorization and general Chinese remaindering. It tries all local signs, tests edge compatibility without the cutoff and compares all recovered words with the exhaustive grouping. This tests the square and sign equations, without testing the complexity or asymptotic probability estimates.
+
+A second test, statement\_check.py, compares each word's class with its reversal orbit through length 14 using translated bit masks. It reproduces both counts and confirms that each word in the example on page 1 is unique up to reversal for full data.
+
+\subsection*{\color{ocean}Formal check}
+The folder lean contains a Lean~4.19.0 development using only the core library, with no unproved steps and no added axioms. Its main result is Theorem~1 for rational $p$. For every integer $K\ge1$ there are integers $b_1<b_2$ such that, for all large $n$ and all rational $p$ in $[1/(K+1),K/(K+1)]$, the probability of ambiguity is at most $(b_1/b_2)^{\lfloor n/2\rfloor}$. For fixed $n$ this probability is a polynomial in $p$, so the bound holds for real $p$ in the interval by continuity. That last step is not formalized. The development also proves the version for a fixed alphabet with positive rational letter probabilities.
+
+The formal proof is the one in Section~8. The cyclotomic split of Section~2 and the estimates of Sections~3--4 are not formalized, apart from the rows of Section~3, and the formal proof does not need them. Also checked are the mirror sums and the split $h,g$, identity (1), the fact that the data fix $D$ (Section~5), the interleavings of Section~7 for every $t$, the orientation step for alphabets, and the examples. Theorem~2 and the counts of readouts are not formalized. The file lean/README.md compares the formal statement with Theorem~1 line by line.
+
+\subsection*{\color{ocean}References}
+{\small [1] J. Acharya, H. Das, O. Milenkovic, A. Orlitsky and S. Pan. String Reconstruction from Substring Compositions. SIAM Journal on Discrete Mathematics 29 (2015), 1340--1371, conclusion p. 1368. DOI 10.1137/140962486. See arXiv:1403.2439, PDF p. 24.\par}
+{\small [2] U. Gupta and H. Mahdavifar. A New Algebraic Approach for String Reconstruction from Substring Compositions. DOI 10.1109/TIT.2024.3493762. See arXiv:2201.09955.\par}
+{\small [3] Z. Ye and O. Elishco. Reconstruction of a Single String from a Part of its Composition Multiset. arXiv:2208.14963.\par}
+{\small [4] A. K. Lenstra, H. W. Lenstra Jr. and L. Lov\'asz. Factoring polynomials with rational coefficients. Mathematische Annalen 261 (1982), 515--534.\par}
+{\small [5] L. Blanchi. Irreducibility of Random Littlewood Polynomials. Hexagon 2612.02151v1 (2026), Theorem 1.3.\par}
+{\small [6] S. Pattabiraman, R. Gabrys and O. Milenkovic. Coding for Polymer-Based Data Storage. Section II of arXiv:2003.02121.\par}
+{\small [7] K. Fathi. How Many Strings Share a Substring Record? The sharp power bound and independent reversals. Zenodo, DOI 10.5281/zenodo.25112025 (2026).\par}
+{\small [8] C. Kogler. The Odlyzko-Poonen Conjecture on Irreducibility of Random Polynomials. arXiv:2609.26771 (2026).\par}
+{\small [9] L. Blanchi. Factorization and Autocorrelation of Random Polynomials with Bounded Coefficients. Preprint, December 26, 2026, Corollary 1.2. Hexagon 2612.08096v1.\par}
+{\small [10] L. Blanchi. Irreducibility and Autocorrelation of Biased Random Binary Polynomials. Hexagon 2612.02896 (2026).\par}
+\subsection*{\color{ocean}Authorship and review}
+{\small dIHlHIb. The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews rederived the proofs of Sections~1--7. The full-cycle estimate in Section 4 was corrected during review. Section~8 was added later together with the Lean~4 development, which was also written with AI systems and checks the parts listed under Formal check. A later separate AI reading rederived Sections~2--8 and recomputed the steps of Sections~5, 6 and~8 on small cases with its own code. No human expert or journal has reviewed this work.\par}
+\end{document}
