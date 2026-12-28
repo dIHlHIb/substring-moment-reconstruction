@@ -4,13 +4,17 @@
 \geometry{margin=1.02in}
 \definecolor{ocean}{rgb}{.04,.27,.35}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\raggedbottom
+\ifdefined\pdfinfo
 \pdfinfo{/Title (Two substring weight moments per length determine most binary words up to reversal) /Author (dIHlHIb)}
+\else\ifdefined\XeTeXversion
+\AtBeginDocument{\special{pdf:docinfo <</Title (Two substring weight moments per length determine most binary words up to reversal) /Author (dIHlHIb)>>}}
+\fi\fi
 \setlength{\emergencystretch}{1em}
 \pagestyle{plain}\begin{document}
 {\color{ocean}\LARGE\bfseries Two substring weight moments per length\\determine most binary words up to reversal\par}
 \medskip{\large dIHlHIb}\hfill December 2026\par
 \subsection*{\color{ocean}Abstract}
-Acharya et al.\ [1] asked whether the multiset of all substring compositions determines most binary words up to reversal. For fair bits the full-data answer, including an exponential error bound, is known. It follows from Blanchi's autocorrelation theorem [5]. We prove that just two integers per length suffice with exponentially small probability of ambiguity up to reversal for every fixed iid Bernoulli source with $0<p<1$. They are the sum and sum of squares of the numbers of ones in all contiguous windows of that length. On valid data a deterministic algorithm lists all solutions or declares failure in polynomial bit time. Its failure probability tends to zero for each such source. A Lean~4 development proves Theorem~1 for all rational $p$, with no unproved hypothesis, by the second proof given in Section~8. It also proves the version for fixed alphabets with rational letter probabilities. Real $p$ and Theorem~2 are proved on paper only.
+Acharya et al.\ [1] asked whether the multiset of all substring compositions determines most binary words up to reversal. For fair bits the full-data answer, including an exponential error bound, is known. It follows from Blanchi's autocorrelation theorem [5]. We prove that just two integers per length suffice with exponentially small probability of ambiguity up to reversal for every fixed iid Bernoulli source with $0<p<1$. They are the sum and sum of squares of the numbers of ones in all contiguous windows of that length. On valid data a deterministic algorithm lists all solutions or declares failure in polynomial bit time. Its failure probability tends to zero for each such source. A Lean~4 development proves Theorem~1 for all real $0<p<1$, with no unproved hypothesis, by the second proof given in Section~8. It also proves the version for fixed alphabets with positive real letter probabilities. Theorem~2 remains a paper proof.
 
 \subsection*{\color{ocean}Prior work and the distinction between measurements}
 For a fair word $x$, put $t_i=(-1)^{x_{i+1}+\cdots+x_n}$ for $0\le i\le n$. Then $t_n=1$ and the other signs are independent and uniform, since $t_{i-1}t_i=(-1)^{x_i}$. Full compositions give the lag-$k$ autocorrelation $\sum_i t_i t_{i+k}$ by summing $(-1)^w$ over the weights $w$ at length $k$. The lag-zero value is $n+1$. By [5, Theorem 1.3], outside an exponentially small exception these autocorrelations determine the signs up to global sign and reversal. Adjacent products give the word up to reversal.
@@ -180,7 +184,7 @@ The program also decodes every key through length 12 using finite tables of poss
 A second test, statement\_check.py, compares each word's class with its reversal orbit through length 14 using translated bit masks. It reproduces both counts and confirms that each word in the example on page 1 is unique up to reversal for full data.
 
 \subsection*{\color{ocean}Formal check}
-The folder lean contains a Lean~4.19.0 development using only the core library, with no unproved steps and no added axioms. Its main result is Theorem~1 for rational $p$. For every integer $K\ge1$ there are integers $b_1<b_2$ such that, for all large $n$ and all rational $p$ in $[1/(K+1),K/(K+1)]$, the probability of ambiguity is at most $(b_1/b_2)^{\lfloor n/2\rfloor}$. For fixed $n$ this probability is a polynomial in $p$, so the bound holds for real $p$ in the interval by continuity. That last step is not formalized. The development also proves the version for a fixed alphabet with positive rational letter probabilities.
+The folder lean contains a Lean~4.19.0 development using only the core library, with no unproved steps and no added axioms. Its main result is the geometric bound in Theorem~1 for real $0<p<1$. For every integer $K\ge1$ there are integers $b_1<b_2$ such that, for all large $n$ and all real $p$ in $[1/(K+1),K/(K+1)]$, the probability of ambiguity is at most $(b_1/b_2)^{\lfloor n/2\rfloor}$. Lean checks the transfer to real laws and the fixed-alphabet version with positive real letter probabilities.
 
 The formal proof is the one in Section~8. The cyclotomic split of Section~2 and the estimates of Sections~3--4 are not formalized, apart from the rows of Section~3, and the formal proof does not need them. Also checked are the mirror sums and the split $h,g$, identity (1), the fact that the data fix $D$ (Section~5), the interleavings of Section~7 for every $t$, the orientation step for alphabets, and the examples. Theorem~2 and the counts of readouts are not formalized. The file lean/README.md compares the formal statement with Theorem~1 line by line.
 

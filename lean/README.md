@@ -6,7 +6,7 @@ No theorem uses more than propext, Classical.choice and Quot.sound.
 
 **Theorem 1 holds for every real bias strictly between zero and one.**
 
-By dIHlHIb. The extension used AI assistance. An independent AI reader compared the added Lean statements with the text.
+By dIHlHIb. AI systems wrote this extension. No human has reviewed it. An independent AI reader compared the added Lean statements with the text.
 The RelRoots directory contains MIT-licensed arithmetic by the same author from
 reliability-roots-high-connectivity. Powers.lean extracts the list and power definitions
 and lemmas needed from Graph.lean. Ring, Field, Order, Rationals, Sequences and Reals

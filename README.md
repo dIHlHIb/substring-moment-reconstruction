@@ -25,7 +25,7 @@ The words `00100111001` and `00110110001` agree in both moments at every length.
 
 The folder [lean](lean/README.md) contains a Lean 4.19.0 development that uses the core library only. Run `sh lean/build.sh` to check it. It has no `sorry`, no `native_decide`, no added axioms and no unproved hypothesis.
 
-**Theorem 1 is proved in Lean for all real 0 < p < 1.** The bound is geometric and covers the probability of the entire ambiguity event, both for the two moments and for full composition data. The constants are uniform over p in [1/(K+1), K/(K+1)] for each integer K ≥ 1. The alphabet version covers every positive real letter distribution. The paper's abstract and formal-check section describe the earlier version, which covered rational probabilities only. The extension to real probabilities was added later and is in Lean.
+**Theorem 1 is proved in Lean for all real 0 < p < 1.** The bound is geometric and covers the probability of the entire ambiguity event, both for the two moments and for full composition data. The constants are uniform over p in [1/(K+1), K/(K+1)] for each integer K ≥ 1. The alphabet version covers every positive real letter distribution.
 
 The formal proof is the second proof of Theorem 1, written out in Section 8 of the paper. It factors z^(n+1) − 1 modulo 3 and counts prefixes, so it needs neither the irreducibility of cyclotomic polynomials (Section 2) nor the Fourier estimates (Sections 3–4). Those parts of the first proof are checked on paper only.
 
@@ -60,7 +60,7 @@ The finite decoder in `check.py` uses tables for root finding and Chinese remain
 
 ## Authorship and licenses
 
-The author is dIHlHIb. The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews rederived the proofs of Sections 1–7 and corrected the full-cycle estimate in Section 4. Section 8 was added later together with the Lean development, which was also written with AI systems and verifies only the parts listed above. A later separate AI reading rederived Sections 2–8 and recomputed the steps of Sections 5, 6 and 8 on small cases with its own code. No human expert or journal has reviewed this work.
+The author is dIHlHIb. AI systems wrote the proofs, programs and text. Independent AI reviews rederived the proofs of Sections 1–7 and corrected the full-cycle estimate in Section 4. Section 8 was added later together with the Lean development, which was also written with AI systems and verifies only the parts listed above. A later separate AI reading rederived Sections 2–8 and recomputed the steps of Sections 5, 6 and 8 on small cases with its own code. No human or journal has reviewed this work.
 
 The real-probability extension is by dIHlHIb, with AI assistance. An independent AI reader compared the added Lean statements with the text. Its Cauchy reals use the same author's MIT-licensed arithmetic from reliability-roots-high-connectivity. All required sources are included.
 

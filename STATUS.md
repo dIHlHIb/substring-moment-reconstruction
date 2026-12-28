@@ -14,8 +14,6 @@ Two independent AI readings rederived the proofs of Sections 1–7. The first re
 
 The folder [lean](lean/README.md) contains a Lean 4.19.0 development using the core library only. It has no `sorry`, no `native_decide`, no added axioms and no unproved hypothesis. `sh lean/build.sh` checks it.
 
-The paper's abstract and formal-check section describe the earlier version, which covered rational probabilities only. The extension to real probabilities was added later and is in Lean.
-
 **Proved in Lean:**
 * **Theorem 1 for real 0 < p < 1**, with constants uniform over p in [1/(K+1), K/(K+1)] for each integer K ≥ 1. The same bound holds for ambiguity with full data.
 * The fixed-alphabet version, for all positive real letter probabilities summing to one. The probability bound carries the alphabet-size-squared factor.
